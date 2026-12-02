@@ -133,6 +133,16 @@ class ReindexMessages:
     )
 
 
+class EvaluationMessages:
+    """Problems with the evaluation's questions or documents."""
+
+    DUPLICATE_IDS = "Question IDs must be unique; repeated: {ids}"
+    NO_LABELS = "A question without labels cannot be scored"
+    UNKNOWN_FILES = "Labels name files that are not in the documents: {files}"
+    LABELS_NOT_FOUND = "{count} labels match no chunk; fix them before scoring"
+    NO_DOCUMENTS = "No PDF, DOCX or TXT files in {folder}"
+
+
 class EmbeddingMessages:
     """Problems with the configured embedding model."""
 

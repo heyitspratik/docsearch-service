@@ -83,7 +83,7 @@ class SearchService:
         logger.info(f"Search {request.type.value}: result cache miss")
 
         ready_ids = [document_uuid for document_uuid, _ in ready]
-        hits = await self._retrieve(
+        hits = await self.retrieve(
             user.id, request.query, normalized, request.type, ready_ids
         )
         response = SearchResponse(
@@ -118,7 +118,7 @@ class SearchService:
         newest = max(updated_at for _, updated_at in ready)
         return f"{len(ready)}:{newest.isoformat()}"
 
-    async def _retrieve(
+    async def retrieve(
         self,
         user_uuid: str,
         query: str,

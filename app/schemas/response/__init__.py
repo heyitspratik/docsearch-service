@@ -18,6 +18,15 @@ from app.schemas.response.document_response import (
     DocumentSummaryResponse,
     UploadedFileResponse,
 )
+from app.schemas.response.evaluation_response import (
+    CopyCheck,
+    DepthScores,
+    EvaluationReport,
+    LabelProblem,
+    ModeScores,
+    RerankerCutoff,
+    SimilaritySpread,
+)
 from app.schemas.response.health_response import (
     ComponentHealth,
     DetailedHealthResponse,
@@ -31,6 +40,8 @@ from app.schemas.response.user_response import UserResponse
 __all__ = [
     "BaseResponse",
     "ComponentHealth",
+    "CopyCheck",
+    "DepthScores",
     "DetailedHealthResponse",
     "DocumentDeleteResponse",
     "DocumentListResponse",
@@ -40,11 +51,16 @@ __all__ = [
     "ErrorDetail",
     "ErrorInfo",
     "ErrorResponse",
+    "EvaluationReport",
     "HealthResponse",
+    "LabelProblem",
+    "ModeScores",
     "ReadyDocument",
     "ReindexResult",
+    "RerankerCutoff",
     "SearchHitResponse",
     "SearchResponse",
+    "SimilaritySpread",
     "UploadedFileResponse",
     "UserResponse",
     "VersionResponse",

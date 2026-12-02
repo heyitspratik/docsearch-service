@@ -1,5 +1,7 @@
 """Fixed values. Plain data only: nothing here may import a library module."""
 
+from uuid import UUID
+
 # --- Settings ---
 ASYNC_DRIVERS = ("+asyncpg", "+aiomysql", "+asyncmy", "+aiosqlite", "+psycopg")
 
@@ -93,3 +95,17 @@ REINDEX_CATCH_UP_MARGIN_SECONDS = 60
 SEARCH_QUERY_MAX_LENGTH = 1000
 #: Prefix of every search cache key; bump the version when a cached format changes.
 CACHE_KEY_PREFIX = "search:v1"
+
+# --- Retrieval evaluation ---
+#: The evaluation indexes its documents under this alias, apart from real data.
+EVALUATION_COLLECTION_ALIAS = "evaluation_chunks"
+#: Owner of the evaluation's chunks; no real user has this ID.
+EVALUATION_USER_UUID = "evaluation"
+#: Seeds each evaluation document's ID from its hash, so reruns find it indexed.
+EVALUATION_NAMESPACE = UUID("6f1c2b9e-3d4a-4e8f-9b7c-1a2d3e4f5a6b")
+#: A label matching more chunks than this is too vague to say which one answers.
+EVALUATION_LABEL_MAX_MATCHES = 3
+#: MMR lambdas compared besides the configured one: variety on and off.
+EVALUATION_MMR_LAMBDAS = (0.7, 1.0)
+#: How many candidates the reranker reads, compared on hybrid search.
+EVALUATION_RERANK_DEPTHS = (20, 40, 60)

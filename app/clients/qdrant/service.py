@@ -117,6 +117,40 @@ class QdrantVectorStore:
             wait=True,
         )
 
+    async def count(self, query_filter: models.Filter) -> int:
+        """How many points match, counted exactly."""
+        response = await self.client.count(
+            collection_name=self.alias, count_filter=query_filter, exact=True
+        )
+        return response.count
+
+    async def list_chunks(
+        self, query_filter: models.Filter, *, with_dense: bool = False
+    ) -> list[SearchHit]:
+        """Every matching chunk, in no order. Not a search, so each score is 0."""
+        hits: list[SearchHit] = []
+        offset: models.ExtendedPointId | None = None
+        while True:
+            points, offset = await self.client.scroll(
+                collection_name=self.alias,
+                scroll_filter=query_filter,
+                limit=UPSERT_BATCH_SIZE,
+                offset=offset,
+                with_payload=True,
+                with_vectors=[DENSE_VECTOR_NAME] if with_dense else False,
+            )
+            hits.extend(
+                SearchHit(
+                    id=str(point.id),
+                    score=0.0,
+                    payload=ChunkPayload.model_validate(point.payload),
+                    dense=self._dense_of(point),
+                )
+                for point in points
+            )
+            if offset is None:
+                return hits
+
     @staticmethod
     def owner_filter(
         user_uuid: str, document_ids: Sequence[UUID] | None = None
@@ -221,7 +255,7 @@ class QdrantVectorStore:
         ]
 
     @staticmethod
-    def _dense_of(point: models.ScoredPoint) -> list[float] | None:
+    def _dense_of(point: models.ScoredPoint | models.Record) -> list[float] | None:
         """The point's dense vector, or None if the search did not ask for it."""
         if not isinstance(point.vector, dict):
             return None

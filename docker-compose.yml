@@ -74,6 +74,7 @@ services:
     volumes:
       - ./app:/app/app:ro
       - ./scripts:/app/scripts:ro
+      - ./eval:/app/eval:ro
       - model_cache:/home/app/.cache
     healthcheck:
       test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME --timeout 5"]

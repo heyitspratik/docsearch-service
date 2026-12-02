@@ -52,3 +52,6 @@ logs/
 *.sqlite3
 *.db
 tmp/
+
+# Evaluation PDFs: re-download from eval/SOURCES.md
+eval/documents/*.pdf

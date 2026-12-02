@@ -38,6 +38,33 @@ class FastEmbedReranker:
         return [sigmoid(logit) for logit in logits]
 
 
+class PairTokens(Protocol):
+    """Counts the tokens of a (question, text) pair as the reranker reads it."""
+
+    #: The most tokens the reranker reads; the rest of the text is cut off.
+    limit: int
+
+    def __call__(self, query: str, text: str) -> int:
+        """Tokens of the pair, special tokens included."""
+        ...
+
+
+class HuggingFacePairTokens:
+    """``PairTokens`` with the reranker's own tokenizer."""
+
+    def __init__(self, model_name: str) -> None:
+        # Imported here: the API imports this module and must not load PyTorch.
+        from transformers import AutoTokenizer
+
+        self._tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self.limit = int(self._tokenizer.model_max_length)
+
+    def __call__(self, query: str, text: str) -> int:
+        """Tokens of the pair, special tokens included."""
+        # verbose=False: pairs over the limit are what we count, not an error.
+        return len(self._tokenizer(query, text, verbose=False)["input_ids"])
+
+
 @cache
 def get_reranker() -> Reranker:
     """One reranker per process; loading it takes a few seconds."""

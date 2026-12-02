@@ -36,6 +36,8 @@ uv run python main.py          # open http://localhost:8000/docs
 |---|---|
 | Run the API | `uv run python main.py` |
 | Run tests | `uv run pytest` |
+| Run slow tests (real models) | `uv run pytest -m slow` |
+| Evaluate search quality | `docker compose exec -e APP_LOG_FORMAT=console worker python -m scripts.evaluate_retrieval` (documents: `eval/SOURCES.md`) |
 | Lint and format | `uv run ruff check --fix . && uv run ruff format .` |
 | Type check | `uv run mypy app` |
 | All pre-commit hooks | `uv run pre-commit run --all-files` |

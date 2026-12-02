@@ -122,10 +122,10 @@ class Settings(BaseSettings):
     # --- Search diversity (MMR) ---
     # Semantic and hybrid fetch this many, then MMR picks RERANKER_CANDIDATES of them.
     SEARCH_FETCH_CANDIDATES: int = Field(default=60, ge=1)
-    # 1 = relevance only, 0 = variety only.
-    MMR_LAMBDA: float = Field(default=0.7, ge=0, le=1)
+    # 1 = relevance only (variety off, the evaluated default), 0 = variety only.
+    MMR_LAMBDA: float = Field(default=1.0, ge=0, le=1)
     # Cosine at or above this to an already-picked chunk: a copy, never picked.
-    MMR_DUPLICATE_SIMILARITY: float = Field(default=0.88, gt=0, le=1)
+    MMR_DUPLICATE_SIMILARITY: float = Field(default=0.95, gt=0, le=1)
 
     # --- LLM ---
     LLM_ANTHROPIC_API_KEY: str | None = None

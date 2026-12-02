@@ -1,0 +1,400 @@
+# Labelled questions for scripts/evaluate_retrieval.py (documents: eval/SOURCES.md).
+#
+# Each question lists EVERY chunk that answers it. A label is a file plus a phrase
+# copied from the chunk's text (case, spacing, quotes and dashes are ignored), so
+# labels survive re-chunking. The script refuses to score if a label matches no
+# chunk, and warns if one matches more than 3 (too vague).
+#
+# relevant: [] means no document answers it; those are scored apart, to see how
+# low the top score is when there is nothing to find.
+# expected_answer is for the answer evaluation in step 5.9.
+
+questions:
+  # --- Employee handbook (City of Jonesboro, AR) ---
+
+  - id: hb01
+    question: "How old do you have to be to apply for a regular job with the city?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "will not be accepted from anyone under 18 years old"
+    expected_answer: "At least 18; applications from anyone under 18 are not accepted, except for certain youth program positions."
+
+  - id: hb02
+    question: "Is there a cap on how much vacation I can bank before I lose the extra hours?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "forfeit any amounts greater than 240 hours on your anniversary date"
+    expected_answer: "Yes. You can go above 240 hours during the year, but anything over 240 hours is forfeited on your anniversary date (336 hours for 24-hour-shift Fire employees)."
+
+  - id: hb03
+    question: "I'm a regular (non-police, non-fire) full-time employee. If I quit after 10 years, will I get paid for the sick days I never used?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "paid for up to 360 hours of unused sick leave"
+    expected_answer: "Yes. After your 10th anniversary you are paid for up to 360 hours of unused sick leave (up to 480 hours after your 15th anniversary)."
+
+  - id: hb04
+    question: "How long is the introductory period for new hires in the Police Department?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "The introductory period within the Police Department is twelve (12) months"
+    expected_answer: "Twelve months (it can be extended or reinstituted); other new hires serve six months."
+
+  - id: hb05
+    question: "What's the most I can be reimbursed for lunch when I'm only away for part of the day on a trip inside Arkansas?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "Breakfast-$12.00; Lunch-$18.00"
+    expected_answer: "$18.00 including tip (partial-day travel covers at most two meals)."
+
+  - id: hb06
+    question: "How far ahead should I let the city know I'm retiring so my pension payments start on time?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "a minimum of 2 months' notice (60 days)"
+    expected_answer: "At least 2 months (60 days) before retiring."
+
+  - id: hb07
+    question: "Bad weather is keeping me from getting to work. By when do I have to call my supervisor?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "no later than 1 hour after the time you are due at work"
+    expected_answer: "Before your start time or no later than 1 hour after you are due at work; the time off is charged to vacation."
+
+  - id: hb08
+    question: "How long is AVL data from city vehicles retained?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "AVL data will be retained for 30 days"
+    expected_answer: "30 days."
+
+  # --- Personnel rules (City of Los Altos, CA) ---
+
+  - id: pr01
+    question: "I just got hired. How long do I stay on probation, and can it be made longer?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "The probationary period is 2080 hours of actual service"
+    expected_answer: "2080 hours of actual service; automatically extended by any absence of a workweek or more, and the City Manager may extend it by up to 1040 more hours."
+
+  - id: pr02
+    question: "If my position is being cut, how much advance warning will I get before I'm let go?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "Employees to be laid off will be given 21 calendar days"
+    expected_answer: "21 calendar days' notice of layoff."
+
+  - id: pr03
+    question: "What is the deadline to present a grievance to my immediate supervisor?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "must present the grievance to their immediate supervisor within ten"
+    expected_answer: "Within ten (10) calendar days of the occurrence (or of when the employee knew or should have known of it)."
+
+  - id: pr04
+    question: "Under the tattoos and piercings standards, is a pierced nose ring allowed at work?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "one reasonably-sized pierced nose ring may be worn"
+    expected_answer: "Yes, one reasonably-sized pierced nose ring (and reasonably-sized pierced earrings) may be worn; other visible piercings must be covered or removed."
+
+  - id: pr05
+    question: "If I get hurt on the job, for how long does the city keep paying my full salary?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "shall receive full salary for up to 90 calendar days"
+    expected_answer: "Non-public-safety employees get full salary for up to 90 calendar days after the injury, with medical documentation; after that they may use vacation/sick leave to make up the difference from Workers' Compensation."
+
+  - id: pr06
+    question: "I disagree with my performance review. Can I challenge it, and how long do I have to respond?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "does not have the right to appeal or submit a grievance regarding"
+    expected_answer: "It cannot be appealed or grieved; the employee may submit a written statement within 10 days of receiving the evaluation, which is placed in the personnel file."
+
+  - id: pr07
+    question: "After I pass a city job exam and get ranked, how long does my name stay on the hiring list?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "Eligibility lists shall remain in effect for one year"
+    expected_answer: "One year, unless the City Manager or designee extends, abolishes, or consolidates the list sooner."
+
+  - id: pr08
+    question: "Does the city shut down between Christmas and New Year's, and do we get paid for those days?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "The closure will be observed as a paid holiday"
+    expected_answer: "Yes, a holiday closure on the working days between the day after Christmas and New Year's Eve, observed as a paid holiday (limited services maintained)."
+
+  - id: pr09
+    question: "After a relative passes away, how long do I have to take my paid bereavement days, and do they have to be in a row?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "completed within three months of the date of the death"
+    expected_answer: "Up to 5 paid working days; they need not be consecutive but must be completed within three months of the death."
+
+  # --- Benefits guide (Harris County, TX); bg01, bg02, bg04, bg07 are answered by tables ---
+
+  - id: bg01
+    question: "If I pick the Plus PPO and only cover myself, how much comes out of each paycheck for health coverage?"
+    relevant:
+      - file: benefits-guide-2026.pdf
+        contains: "You only | $0 | $0 | $36.35"
+      - file: benefits-guide-2026.pdf
+        contains: "$36.35 | You only | | $559.37"
+    expected_answer: "$36.35 per paycheck (26 pay periods); Harris County pays $559.37."
+
+  - id: bg02
+    question: "On the Base PPO, how much do I have to spend myself before the plan starts paying, if I stay in network?"
+    relevant:
+      - file: benefits-guide-2026.pdf
+        contains: "$600 Individual $1,800 Family"
+      - file: benefits-guide-2026.pdf
+        contains: "| $600 $1,800 | $1,000 $3,000"
+    expected_answer: "$600 individual / $1,800 family in network ($1,000 / $3,000 out of network)."
+
+  - id: bg03
+    question: "Is there a phone number I can call to talk to a nurse at night or on weekends if I'm on the Kelsey plan?"
+    relevant:
+      - file: benefits-guide-2026.pdf
+        contains: "provide answers and reassurance to help you get the care"
+    expected_answer: "Yes, the Kelsey-Seybold registered nurse line at 713-442-0000."
+
+  - id: bg04
+    question: "Can I roll over my unused FSA funds into next year?"
+    relevant:
+      - file: benefits-guide-2026.pdf
+        contains: "Can I roll over my unused FSA funds?"
+      - file: benefits-guide-2026.pdf
+        contains: "| No. Any funds not spent by March 15, 2027, will be forfeited. |"
+    expected_answer: "No. Money not spent by March 15, 2027 is forfeited (claims must be submitted by June 15, 2027)."
+
+  - id: bg05
+    question: "When is the Open Enrollment period for the 2026 plan year?"
+    relevant:
+      - file: benefits-guide-2026.pdf
+        contains: "For the 2026 plan year, the Open Enrollment period is"
+    expected_answer: "October 20-31, 2025, through STARS Employee Self-Service; changes take effect January 1, 2026."
+
+  - id: bg06
+    question: "We just had a baby. Is the baby covered right away, and how long do I have to add them to my insurance?"
+    relevant:
+      - file: benefits-guide-2026.pdf
+        contains: "automatic coverage for newborns of mothers insured by the plan"
+    expected_answer: "Aetna covers the newborn automatically for the first 31 days; you must add the baby within 31 days or coverage is not retroactive."
+
+  - id: bg07
+    question: "What is the lifetime benefits maximum for Class IV Orthodontia on the Cigna dental plan?"
+    relevant:
+      - file: benefits-guide-2026.pdf
+        contains: "Lifetime Benefits Maximum of $1,500 (per covered member)"
+    expected_answer: "$1,500 lifetime per covered member; orthodontia is paid at 50%."
+
+  # --- Travel policy (California State University) ---
+
+  - id: tp01
+    question: "What's the most the university will cover per night for a hotel when I travel within the continental US?"
+    relevant:
+      - file: travel-policy-2026.pdf
+        contains: "may not exceed $333 per night, excluding taxes"
+      - file: travel-policy-2026.pdf
+        contains: "Actual lodging not to exceed $333/night"
+    expected_answer: "Actual lodging cost up to $333 per night, excluding taxes and related charges."
+
+  - id: tp02
+    question: "Above what dollar amount do I need to attach itemized receipts to my Travel Expense Claim?"
+    relevant:
+      - file: travel-policy-2026.pdf
+        contains: "Itemized receipts for all expenses in excess of $75"
+    expected_answer: "Itemized receipts are required for every expense over $75."
+
+  - id: tp03
+    question: "I'm going on a four-month work assignment away from campus. Can I wait until I get back to file all my expenses?"
+    relevant:
+      - file: travel-policy-2026.pdf
+        contains: "must submit a quarterly report of expenses to the Travel Office"
+      - file: travel-policy-2026.pdf
+        contains: "Submitting quarterly Travel Expense Claims"
+    expected_answer: "No. For trips longer than 90 days the traveler must submit expenses quarterly to the Travel Office."
+
+  - id: tp04
+    question: "Is there a minimum amount for a travel advance, and how much of my estimated trip costs can it cover?"
+    relevant:
+      - file: travel-policy-2026.pdf
+        contains: "Advances under $300 will generally not be issued"
+    expected_answer: "Advances under $300 generally aren't issued, and an advance shouldn't exceed 80% of estimated allowable travel expenses."
+
+  - id: tp05
+    question: "As a coach taking the team to an away game, how long do I have to settle the cash I was advanced for the trip?"
+    relevant:
+      - file: travel-policy-2026.pdf
+        contains: "cash advances must be settled within 60 days"
+      - file: travel-policy-2026.pdf
+        contains: "submit an expense report within 60 days of return"
+    expected_answer: "Within 60 days of returning from the trip, by submitting a travel claim with itemized expenses."
+
+  - id: tp06
+    question: "How much of the daily meal allowance do I get on the day I leave and the day I come back?"
+    relevant:
+      - file: travel-policy-2026.pdf
+        contains: "First Day on Travel Status"
+      - file: travel-policy-2026.pdf
+        contains: "eligible for 75% of the total per diem rate"
+      - file: travel-policy-2026.pdf
+        contains: "federal per diem rate on the first and last day of travel"
+      - file: travel-policy-2026.pdf
+        contains: "only eligible for 75% of the per diem rate"
+      - file: travel-policy-2026.pdf
+        contains: "The first and last calendar day of travel is calculated at 75 percent"
+    expected_answer: "75% of the applicable M&IE per diem rate on the first and last day; 100% on full days in between."
+
+  - id: tp07
+    question: "Will the university pay to get my passport renewed and my visa sorted for an overseas work trip?"
+    relevant:
+      - file: travel-policy-2026.pdf
+        contains: "the actual cost of obtaining or renewing a passport, visa, tourist card"
+    expected_answer: "Yes. The actual cost of obtaining or renewing a passport, visa, tourist card and necessary photos is reimbursable for international travel."
+
+  # --- Information security policy (Polycab India) ---
+
+  - id: is01
+    question: "Which team keeps the list of company IT assets, and what categories is that list broken into?"
+    relevant:
+      - file: information-security-policy-2026.pdf
+        contains: "categorized into five main types: hardware, software, services, Licenses and information"
+    expected_answer: "The information asset team maintains the inventory (in the Service Management Portal), split into five types: hardware, software, services, licenses and information."
+
+  - id: is02
+    question: "Can a system admin wipe or turn off the records of what they themselves did on a server?"
+    relevant:
+      - file: information-security-policy-2026.pdf
+        contains: "do not have permission to erase or de-activate logs of their own activities"
+    expected_answer: "No. System administrators must not have permission to erase or deactivate logs of their own activities; privileged user activity is logged and independently reviewed."
+
+  - id: is03
+    question: "Who are the members of the Information Governance Committee and who is its chairperson?"
+    relevant:
+      - file: information-security-policy-2026.pdf
+        contains: "Information Governance Committee comprises of senior management as under"
+    expected_answer: "Chaired by the CDIO; members are the CISO, Head IT Infra and Applications, Head Digital, Head ERP, Head Legal, Chief Financial Officer and Head Risk."
+
+  - id: is04
+    question: "How often is the information security Management Review held and who communicates it?"
+    relevant:
+      - file: information-security-policy-2026.pdf
+        contains: "Senior Management review meetings"
+    expected_answer: "Half yearly; the CISO communicates it to Senior Management via senior management review meetings."
+
+  - id: is05
+    question: "If my team can't follow one of the security rules, what do I need to include when asking for permission to skip it?"
+    relevant:
+      - file: information-security-policy-2026.pdf
+        contains: "The waiver request must include, at a minimum, the following"
+    expected_answer: "A policy waiver requested by the information owner, including justification, the risk, mitigation controls, action plan to manage the risk, validity period, and the assets it applies to."
+
+  - id: is06
+    question: "Am I allowed to snap a photo or grab a screenshot of confidential customer data on my screen?"
+    relevant:
+      - file: information-security-policy-2026.pdf
+        contains: "photographing or taking screenshots of sensitive data are not permitted"
+    expected_answer: "No. Photographing or screenshotting sensitive data is not permitted, and employees must report such instances to management; violators may face disciplinary action."
+
+  # --- Across documents: several documents answer, or a similar one does not ---
+
+  - id: x01
+    question: "At what rate am I paid back for miles driven in my own vehicle on official business?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "Mileage shall be based on the current IRS per mile rate"
+      - file: personnel-rules-2026.pdf
+        contains: "Automobile mileage will be reimbursed at the rate set by the Internal Revenue"
+      - file: travel-policy-2026.pdf
+        contains: "standard business reimbursement rate per mile is published annually by the IRS"
+      - file: travel-policy-2026.pdf
+        contains: "Employee-owned or procured automobiles, including vans: Current IRS Standard Rate Per Mile"
+    expected_answer: "All three policies use the current IRS standard per-mile rate: the Jonesboro handbook (only if no City vehicle is available, capped at lowest coach airfare), the Los Altos rules (IRS rate at time of travel, shorter of home or city hall to destination), and the CSU travel policy (IRS standard rate per Appendix B)."
+
+  - id: x02
+    question: "How much paid time off do I get when a close family member dies?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "You may miss up to 24 hours of work for paid funeral leave"
+      - file: personnel-rules-2026.pdf
+        contains: "employees may take up to five [5] paid working days of bereavement leave"
+    expected_answer: "Jonesboro handbook: up to 24 hours of paid funeral leave for immediate family, extra time charged to vacation or unpaid. Los Altos rules: up to five paid working days of bereavement leave, completed within three months of the death."
+
+  - id: x03
+    question: "Am I still paid if I'm summoned to serve on a jury?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "You will be granted leave with pay for witness or jury duty"
+      - file: personnel-rules-2026.pdf
+        contains: "who is called for jury duty during their regular assigned working hours"
+    expected_answer: "Yes. Jonesboro grants paid leave for jury/witness duty and lets you keep the court allowance (give the summons and proof of service to your supervisor). Los Altos may grant a paid leave of absence for jury duty during scheduled hours; juror pay (except travel, meals, lodging) goes to the City Treasury and a court certification must be attached to the timecard."
+
+  - id: x04
+    question: "If a public holiday lands on a weekend, which weekday do we get off instead?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "When a holiday falls on a Saturday, it will be observed"
+      - file: personnel-rules-2026.pdf
+        contains: "When a holiday falls on Saturday, the preceding Friday shall be observed"
+    expected_answer: "Both Jonesboro and Los Altos observe a Saturday holiday on the preceding Friday and a Sunday holiday on the following Monday."
+
+  - id: x05
+    question: "Who should I go to if a coworker is harassing me, and does the complaint have to be written?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "An employee should report the harassment or suspected harassment immediately"
+      - file: personnel-rules-2026.pdf
+        contains: "may make a complaint, either orally or in writing, to any supervisor"
+      - file: personnel-rules-2026.pdf
+        contains: "right to report workplace harassment, discrimination or retaliation to the EEOC"
+    expected_answer: "Jonesboro: report immediately to your supervisor (or Director/HR Director if the supervisor is involved), preferably but not necessarily in writing. Los Altos: complain orally or in writing to any supervisor, manager, Department Head or City Manager regardless of chain of command; you may also file with the EEOC or CRD."
+
+  - id: x06
+    question: "Can I bank comp time instead of getting paid for overtime, and is there a cap?"
+    relevant:
+      - file: employee-handbook-2026.pdf
+        contains: "Compensatory time (comp time) off in lieu of monetary overtime compensation"
+      - file: personnel-rules-2026.pdf
+        contains: "CTO cannot be accumulated in excess of 80 hours at any given time"
+    expected_answer: "Jonesboro: the Mayor may direct comp time at 1.5 hours per overtime hour, capped at 40 hours (100 for public safety, Animal Services and E911; 480 for School Resource Officers), used within a year. Los Altos: overtime-eligible staff may opt for CTO at 1.5x with supervisor agreement, capped at 80 hours and cashed out at calendar year end."
+
+  - id: x07
+    question: "What leave is available after a miscarriage or a failed adoption?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "In the event of a failed adoption, failed surrogacy, miscarriage, stillbirth"
+    expected_answer: "Los Altos reproductive loss leave: up to five unpaid days (sick, vacation, comp time or floating holiday may be used), completed within three months, max 20 days per rolling 12 months."
+
+  - id: x08
+    question: "How many weeks of fully paid leave can I take after having or adopting a baby?"
+    relevant:
+      - file: personnel-rules-2026.pdf
+        contains: "provides up to eight (8) weeks of Paid Parental Leave"
+      - file: personnel-rules-2026.pdf
+        contains: "may receive up to 320 hours (8 weeks) of Paid Parental Leave"
+    expected_answer: "Los Altos offers up to 8 weeks (320 hours) of Paid Parental Leave for birth, adoption or foster placement, used within 12 months."
+
+  - id: x12
+    question: "Does my employer offer pet insurance?"
+    relevant: []
+
+  - id: x13
+    question: "Can I get stock options or buy company shares through an employee stock purchase plan?"
+    relevant: []
+
+  - id: x14
+    question: "Is there a referral bonus if someone I recommend gets hired?"
+    relevant: []
+
+  - id: x15
+    question: "Will the company pay for a desk or chair for my home office?"
+    relevant: []
+
+  # The policy only says "Refer: Password Management Policy"; the handbook only
+  # says to keep passwords confidential.
+  - id: x16
+    question: "How often do I have to change my password, and how long must it be?"
+    relevant: []

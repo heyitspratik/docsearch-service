@@ -38,6 +38,7 @@ dependencies = [
     "fastapi-utils>=0.8.0",
     "typing-inspect>=0.9.0",
     "numpy>=2.5.4",
+    "pyyaml>=6.0.3",
 ]
 
 [project.optional-dependencies]
@@ -54,6 +55,7 @@ dev = [
     "pytest-cov>=6.0.0",
     "pre-commit>=4.0.1",
     "httpx>=0.28.1",
+    "types-pyyaml>=6.0.12",
 ]
 
 # Docling pulls in torch; the default Linux wheel bundles CUDA (several GB).
@@ -154,9 +156,10 @@ minversion = "8.0"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = ["--strict-markers", "--strict-config", "-ra"]
+addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not slow"]
 markers = [
     "integration: requires a live database or cache (deselect with -m 'not integration')",
+    "slow: loads the real models, downloading them on first run (run with -m slow)",
 ]
 filterwarnings = ["error"]
 
