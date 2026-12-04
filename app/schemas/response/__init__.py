@@ -33,6 +33,10 @@ from app.schemas.response.health_response import (
     HealthResponse,
     VersionResponse,
 )
+from app.schemas.response.llm_model_response import (
+    LLMModelListResponse,
+    LLMModelResponse,
+)
 from app.schemas.response.reindex_response import ReadyDocument, ReindexResult
 from app.schemas.response.search_response import SearchHitResponse, SearchResponse
 from app.schemas.response.user_response import UserResponse
@@ -53,6 +57,8 @@ __all__ = [
     "ErrorResponse",
     "EvaluationReport",
     "HealthResponse",
+    "LLMModelListResponse",
+    "LLMModelResponse",
     "LabelProblem",
     "ModeScores",
     "ReadyDocument",

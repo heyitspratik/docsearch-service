@@ -31,6 +31,9 @@ x-app-env: &app-env
   LLM_OLLAMA_BASE_URL: http://ollama:11434/v1
   LLM_ANTHROPIC_API_KEY: ${LLM_ANTHROPIC_API_KEY:-}
   LLM_OPENAI_API_KEY: ${LLM_OPENAI_API_KEY:-}
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+  LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
 
 x-app-build: &app-build
   context: .

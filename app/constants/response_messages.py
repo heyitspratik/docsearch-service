@@ -90,6 +90,12 @@ class MongoMessages:
     CLIENT_NOT_INITIALIZED = "MongoDB client not initialized"
 
 
+class LangfuseMessages:
+    """Messages raised by the Langfuse client."""
+
+    CLIENT_NOT_INITIALIZED = "Langfuse client not initialized"
+
+
 class S3Messages:
     """Messages raised by the s3 client."""
 
@@ -147,6 +153,23 @@ class EmbeddingMessages:
     """Problems with the configured embedding model."""
 
     UNKNOWN_MODEL = "Unknown embedding model {name}. Known models: {known}"
+
+
+class LLMMessages:
+    """Problems with an LLM provider."""
+
+    NO_ADAPTER = "No adapter for LLM provider {provider}. Known: {known}"
+    NO_API_KEY = "LLM provider {provider} has no API key set"
+    PROVIDER_FAILED = (
+        "The {provider} model could not answer. Try again or pick another model"
+    )
+    REFUSED = "The model declined to answer this question"
+
+
+class LLMModelMessages:
+    """Messages returned by the models endpoint."""
+
+    LIST_FETCHED = "Models fetched"
 
 
 class DocumentMessages:

@@ -1,6 +1,6 @@
 """Test stand-ins for the app's interfaces."""
 
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from uuid import UUID
 
 from redis.exceptions import ConnectionError as RedisConnectionError
@@ -8,6 +8,7 @@ from redis.exceptions import ConnectionError as RedisConnectionError
 from app.constants import ChunkType
 from app.exceptions import NotFoundError
 from app.helpers.embedding_helper import SparseVector
+from app.helpers.llm_helper import ChatMessage, LLMUsage, ProviderConfig
 from app.helpers.vector_store_helper import ChunkPayload, ChunkPoint, point_id
 
 
@@ -51,6 +52,26 @@ class FakeSparseEmbedder:
 
     def embed_query(self, text: str) -> SparseVector:
         return SparseVector(indices=[1], values=[1.0])
+
+
+class FakeLLMProvider:
+    """``LLMProvider`` that streams a fixed answer word by word, with no network."""
+
+    def __init__(
+        self, config: ProviderConfig, answer: str = "Hello from the fake"
+    ) -> None:
+        self.config = config
+        self.answer = answer
+        self.calls: list[tuple[str, list[ChatMessage]]] = []
+
+    async def stream(
+        self, system: str, messages: Sequence[ChatMessage]
+    ) -> AsyncIterator[str | LLMUsage]:
+        self.calls.append((system, list(messages)))
+        words = self.answer.split(" ")
+        for index, word in enumerate(words):
+            yield word if index == 0 else " " + word
+        yield LLMUsage(input_tokens=len(messages), output_tokens=len(words))
 
 
 # --- Word-based search fakes: predictable rankings without real models ---

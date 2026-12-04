@@ -1,5 +1,6 @@
 """Fixed values. Plain data only: nothing here may import a library module."""
 
+from typing import Final
 from uuid import UUID
 
 # --- Settings ---
@@ -109,3 +110,13 @@ EVALUATION_LABEL_MAX_MATCHES = 3
 EVALUATION_MMR_LAMBDAS = (0.7, 1.0)
 #: How many candidates the reranker reads, compared on hybrid search.
 EVALUATION_RERANK_DEPTHS = (20, 40, 60)
+
+# --- LLM ---
+#: Claude's effort for chat answers; low keeps the first words quick.
+ANTHROPIC_EFFORT: Final = "low"
+#: Beta that lets a declined Claude request be retried on another model.
+ANTHROPIC_FALLBACK_BETA: Final = "server-side-fallback-2026-07-01"
+#: The OpenAI SDK needs some key; keyless servers such as Ollama ignore it.
+PLACEHOLDER_API_KEY = "no-key"
+#: Turns Qwen3's thinking off through Ollama's OpenAI-compatible API.
+OLLAMA_REASONING_EFFORT: Final = "none"

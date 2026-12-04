@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.clients.database.client import db_client
+from app.clients.langfuse.client import langfuse_client
 from app.clients.mongo.client import mongo_client
 from app.clients.qdrant.client import qdrant_client
 from app.clients.qdrant.service import QdrantVectorStore
@@ -55,6 +56,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     if settings.S3_ENABLED:
         await s3_client.init_s3()
         logger.info("S3 connection established")
+    if settings.langfuse_enabled:
+        langfuse_client.init_langfuse()
+        logger.info("Langfuse tracing on")
 
     if settings.APP_RELOAD:
         logger.info(
@@ -67,6 +71,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     finally:
         # Shutdown in reverse order, and always: a failed startup or a
         # terminated process must not leave connections dangling.
+        if settings.langfuse_enabled:
+            await langfuse_client.close()
+            logger.info("Langfuse traces flushed")
         if settings.S3_ENABLED:
             await s3_client.close()
             logger.info("S3 connection closed")

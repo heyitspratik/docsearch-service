@@ -14,6 +14,7 @@ from app.exceptions.common_exceptions import (
 )
 from app.exceptions.document_exceptions import ExtractionError, FileValidationError
 from app.exceptions.handlers import register_exception_handlers
+from app.exceptions.llm_exceptions import LLMRefusalError
 
 __all__ = [
     "BadRequestError",
@@ -23,6 +24,7 @@ __all__ = [
     "ExtractionError",
     "FileValidationError",
     "ForbiddenError",
+    "LLMRefusalError",
     "NotFoundError",
     "ServiceUnavailableError",
     "TooManyRequestsError",
