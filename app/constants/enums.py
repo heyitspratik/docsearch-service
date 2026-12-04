@@ -83,6 +83,14 @@ class ScoreKind(StrEnum):
     RERANK = "rerank"
 
 
+class LLMProviderName(StrEnum):
+    """Who serves an ``llm_model`` row; decides its API key and default URL."""
+
+    ANTHROPIC = "anthropic"
+    OPENAI = "openai"
+    OLLAMA = "ollama"
+
+
 class ErrorCode(StrEnum):
     """Stable codes clients branch on, returned in every error response."""
 
