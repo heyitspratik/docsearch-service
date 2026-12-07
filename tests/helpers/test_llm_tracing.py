@@ -1,6 +1,6 @@
 """Langfuse tracing around any LLM adapter, with Langfuse faked."""
 
-from collections.abc import AsyncIterator, Iterator, Sequence
+from collections.abc import AsyncGenerator, Iterator, Sequence
 from typing import Any
 
 import pytest
@@ -55,7 +55,7 @@ class FailingProvider:
 
     async def stream(
         self, system: str, messages: Sequence[ChatMessage]
-    ) -> AsyncIterator[str | LLMUsage]:
+    ) -> AsyncGenerator[str | LLMUsage, None]:
         yield "Leave"
         raise ExternalServiceError("The ollama model could not answer")
 
@@ -121,11 +121,39 @@ async def test_stopping_halfway_still_ends_the_generation() -> None:
 
     stream = wrapper.stream("s", MESSAGES)
     assert await anext(stream) == "Leave"
-    await stream.aclose()  # type: ignore[attr-defined]
+    await stream.aclose()
 
     [generation] = langfuse.generations
     assert generation.updates["output"] == "Leave"
     assert generation.ended
+
+
+class ClosableProvider:
+    """Streams words and notes when it was closed."""
+
+    def __init__(self) -> None:
+        self.closed = False
+
+    async def stream(
+        self, system: str, messages: Sequence[ChatMessage]
+    ) -> AsyncGenerator[str | LLMUsage, None]:
+        try:
+            for word in ["Leave", " is", " 20", " days"]:
+                yield word
+        finally:
+            self.closed = True
+
+
+async def test_stopping_the_wrapper_closes_the_adapter_at_once() -> None:
+    adapter = ClosableProvider()
+    wrapper, _ = traced(adapter)
+
+    stream = wrapper.stream("s", MESSAGES)
+    await anext(stream)
+    await stream.aclose()
+
+    # Without aclosing() this happens only on a later event-loop tick.
+    assert adapter.closed
 
 
 @pytest.fixture

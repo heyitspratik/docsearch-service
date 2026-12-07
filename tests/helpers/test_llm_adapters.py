@@ -162,29 +162,43 @@ def chunk(
     return ChatCompletionChunk.model_validate(data)
 
 
+class FakeOpenAIStream:
+    """What ``create(stream=True)`` returns: chunks, and a connection to close."""
+
+    def __init__(self, chunks: list[ChatCompletionChunk]) -> None:
+        self.chunks = chunks
+        self.closed = False
+
+    async def __aenter__(self) -> "FakeOpenAIStream":
+        return self
+
+    async def __aexit__(self, *exc: object) -> None:
+        self.closed = True
+
+    async def __aiter__(self) -> AsyncIterator[ChatCompletionChunk]:
+        for item in self.chunks:
+            yield item
+
+
 def fake_openai(
     provider: OpenAICompatibleProvider,
     chunks: list[ChatCompletionChunk],
     error: Exception | None = None,
-) -> dict[str, Any]:
-    """Swap the adapter's client; returns the request it receives."""
+) -> tuple[dict[str, Any], FakeOpenAIStream]:
+    """Swap the adapter's client; returns the request it receives and its stream."""
     sent: dict[str, Any] = {}
+    stream = FakeOpenAIStream(chunks)
 
-    async def create(**kwargs: Any) -> AsyncIterator[ChatCompletionChunk]:
+    async def create(**kwargs: Any) -> FakeOpenAIStream:
         sent.update(kwargs)
         if error:
             raise error
-
-        async def stream() -> AsyncIterator[ChatCompletionChunk]:
-            for item in chunks:
-                yield item
-
-        return stream()
+        return stream
 
     completions = SimpleNamespace(create=create)
     fake = SimpleNamespace(chat=SimpleNamespace(completions=completions))
     provider._client = fake  # type: ignore[assignment]
-    return sent
+    return sent, stream
 
 
 ANSWER = [chunk("Sick"), chunk(" leave is 10 days."), chunk(usage=(95, 6))]
@@ -205,7 +219,7 @@ async def test_gpt_streams_pieces_then_usage() -> None:
 
 async def test_gpt_gets_system_first_and_max_completion_tokens() -> None:
     provider = OpenAICompatibleProvider(CONFIG)
-    sent = fake_openai(provider, ANSWER)
+    sent, _ = fake_openai(provider, ANSWER)
 
     await collect(provider.stream("Use the documents.", MESSAGES))
 
@@ -224,7 +238,7 @@ async def test_gpt_gets_system_first_and_max_completion_tokens() -> None:
 
 async def test_ollama_turns_thinking_off_and_uses_max_tokens() -> None:
     provider = OllamaProvider(CONFIG)
-    sent = fake_openai(provider, ANSWER)
+    sent, _ = fake_openai(provider, ANSWER)
 
     await collect(provider.stream("s", MESSAGES))
 
@@ -253,3 +267,24 @@ async def test_ollama_api_error_names_ollama() -> None:
 
     with pytest.raises(ExternalServiceError, match="ollama model could not answer"):
         await collect(provider.stream("s", MESSAGES))
+
+
+async def test_gpt_closes_the_connection_when_the_answer_ends() -> None:
+    provider = OpenAICompatibleProvider(CONFIG)
+    _, stream = fake_openai(provider, ANSWER)
+
+    await collect(provider.stream("s", MESSAGES))
+
+    assert stream.closed
+
+
+async def test_stopping_halfway_closes_the_ollama_connection() -> None:
+    provider = OllamaProvider(CONFIG)
+    _, stream = fake_openai(provider, ANSWER)
+
+    answer = provider.stream("s", MESSAGES)
+    assert await anext(answer) == "Sick"
+    await answer.aclose()
+
+    # Closed now, so Ollama stops writing the rest.
+    assert stream.closed

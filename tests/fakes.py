@@ -1,6 +1,6 @@
 """Test stand-ins for the app's interfaces."""
 
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncGenerator, Sequence
 from uuid import UUID
 
 from redis.exceptions import ConnectionError as RedisConnectionError
@@ -66,7 +66,7 @@ class FakeLLMProvider:
 
     async def stream(
         self, system: str, messages: Sequence[ChatMessage]
-    ) -> AsyncIterator[str | LLMUsage]:
+    ) -> AsyncGenerator[str | LLMUsage, None]:
         self.calls.append((system, list(messages)))
         words = self.answer.split(" ")
         for index, word in enumerate(words):

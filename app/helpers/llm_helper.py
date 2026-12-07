@@ -1,6 +1,7 @@
 """LLM providers: one interface, so Claude, GPT and Ollama all stream the same way."""
 
-from collections.abc import AsyncIterator, Callable, Sequence
+from collections.abc import AsyncGenerator, Callable, Sequence
+from contextlib import aclosing
 from datetime import UTC, datetime
 from functools import cache
 from typing import Literal, Protocol
@@ -52,7 +53,7 @@ class LLMProvider(Protocol):
 
     def stream(
         self, system: str, messages: Sequence[ChatMessage]
-    ) -> AsyncIterator[str | LLMUsage]:
+    ) -> AsyncGenerator[str | LLMUsage, None]:
         """Text pieces as they arrive, then one ``LLMUsage`` as the last item."""
         ...
 
@@ -82,7 +83,7 @@ class AnthropicProvider:
 
     async def stream(
         self, system: str, messages: Sequence[ChatMessage]
-    ) -> AsyncIterator[str | LLMUsage]:
+    ) -> AsyncGenerator[str | LLMUsage, None]:
         """Claude's text pieces, then its token counts.
 
         Raises:
@@ -137,7 +138,7 @@ class OpenAICompatibleProvider:
 
     async def stream(
         self, system: str, messages: Sequence[ChatMessage]
-    ) -> AsyncIterator[str | LLMUsage]:
+    ) -> AsyncGenerator[str | LLMUsage, None]:
         """The model's text pieces, then its token counts.
 
         Raises:
@@ -162,16 +163,18 @@ class OpenAICompatibleProvider:
                 max_completion_tokens=openai.omit if self.uses_max_tokens else limit,
                 reasoning_effort=self.reasoning_effort or openai.omit,
             )
-            async for chunk in stream:
-                if chunk.usage:
-                    usage = chunk.usage
-                if not chunk.choices:
-                    continue
-                delta = chunk.choices[0].delta
-                if delta.refusal:
-                    raise LLMRefusalError
-                if delta.content:
-                    yield delta.content
+            # Closes the connection when the answer is stopped, so the model stops too.
+            async with stream:
+                async for chunk in stream:
+                    if chunk.usage:
+                        usage = chunk.usage
+                    if not chunk.choices:
+                        continue
+                    delta = chunk.choices[0].delta
+                    if delta.refusal:
+                        raise LLMRefusalError
+                    if delta.content:
+                        yield delta.content
         except openai.APIError as error:
             raise _provider_failed(self.provider_name, error) from error
         yield LLMUsage(
@@ -205,7 +208,7 @@ class TracedLLMProvider:
 
     async def stream(
         self, system: str, messages: Sequence[ChatMessage]
-    ) -> AsyncIterator[str | LLMUsage]:
+    ) -> AsyncGenerator[str | LLMUsage, None]:
         """The inner adapter's stream, unchanged; Langfuse gets a copy."""
         generation = self._langfuse.start_observation(
             name="llm-call",
@@ -219,20 +222,22 @@ class TracedLLMProvider:
         )
         pieces: list[str] = []
         try:
-            async for item in self.inner.stream(system, messages):
-                if isinstance(item, LLMUsage):
-                    generation.update(
-                        usage_details={
-                            "input": item.input_tokens,
-                            "output": item.output_tokens,
-                        }
-                    )
-                else:
-                    if not pieces:
-                        # Langfuse shows the wait for the first words from this.
-                        generation.update(completion_start_time=datetime.now(UTC))
-                    pieces.append(item)
-                yield item
+            # Closing this wrapper closes the adapter at once, not on a later tick.
+            async with aclosing(self.inner.stream(system, messages)) as inner:
+                async for item in inner:
+                    if isinstance(item, LLMUsage):
+                        generation.update(
+                            usage_details={
+                                "input": item.input_tokens,
+                                "output": item.output_tokens,
+                            }
+                        )
+                    else:
+                        if not pieces:
+                            # Langfuse shows the wait for the first words from this.
+                            generation.update(completion_start_time=datetime.now(UTC))
+                        pieces.append(item)
+                    yield item
         except Exception as error:
             generation.update(level="ERROR", status_message=str(error))
             raise
