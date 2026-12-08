@@ -48,9 +48,12 @@ from app.constants.enums import (
     HealthStatus,
     LLMProviderName,
     LogLevel,
+    MessageRole,
+    MessageStatus,
     ScoreKind,
     SearchType,
     TaskQueue,
+    TitleStatus,
 )
 from app.constants.response_messages import (
     AuthMessages,
@@ -129,6 +132,8 @@ __all__ = [
     "LLMProviderName",
     "LangfuseMessages",
     "LogLevel",
+    "MessageRole",
+    "MessageStatus",
     "MongoMessages",
     "QdrantMessages",
     "RedisMessages",
@@ -138,6 +143,7 @@ __all__ = [
     "SearchMessages",
     "SearchType",
     "TaskQueue",
+    "TitleStatus",
     "UploadMessages",
     "UserMessages",
 ]

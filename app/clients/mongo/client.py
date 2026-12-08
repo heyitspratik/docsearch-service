@@ -54,6 +54,8 @@ class MongoClient:
             serverSelectionTimeoutMS=settings.MONGO_TIMEOUT_MS,
             # Return datetimes as timezone-aware UTC, matching the rest of the app.
             tz_aware=True,
+            # Store Python UUIDs as BSON UUIDs; the driver refuses them otherwise.
+            uuidRepresentation="standard",
         )
         self._database = self._client[settings.MONGO_DB]
         try:

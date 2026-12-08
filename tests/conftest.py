@@ -2,13 +2,17 @@
 
 import os
 from collections.abc import AsyncIterator
+from uuid import uuid4
 
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from pymongo import AsyncMongoClient
+from pymongo.asynchronous.database import AsyncDatabase
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app.application import Application
+from app.clients.mongo.client import MongoDocument
 from app.constants import Environment
 from app.settings import Settings
 
@@ -81,3 +85,30 @@ async def db_session() -> AsyncIterator[AsyncSession]:
         await transaction.rollback()
         await connection.close()
         await engine.dispose()
+
+
+@pytest.fixture
+async def mongo_db() -> AsyncIterator[AsyncDatabase[MongoDocument]]:
+    """A throwaway MongoDB database, dropped when the test ends.
+
+    Skipped unless the ``MONGO_*`` variables point at a running MongoDB.
+    """
+    settings = Settings()
+    client: AsyncMongoClient[MongoDocument] = AsyncMongoClient(
+        settings.mongo_dsn,
+        serverSelectionTimeoutMS=1000,
+        tz_aware=True,
+        uuidRepresentation="standard",
+    )
+    try:
+        # Needs a login, unlike ping, so missing credentials skip too.
+        await client.list_database_names()
+    except Exception as e:
+        await client.close()
+        pytest.skip(f"MongoDB not reachable ({e.__class__.__name__}); set MONGO_*")
+    name = f"test_{uuid4().hex[:12]}"
+    try:
+        yield client[name]
+    finally:
+        await client.drop_database(name)
+        await client.close()

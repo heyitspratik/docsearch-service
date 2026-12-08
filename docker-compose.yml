@@ -122,10 +122,12 @@ services:
   migrate:
     build: *app-build
     image: docsearch-app:local
-    command: ["alembic", "upgrade", "head"]
+    command: ["sh", "-c", "alembic upgrade head && python -m scripts.mongo_indexes"]
     environment: *app-env
     depends_on:
       postgres:
+        condition: service_healthy
+      mongo:
         condition: service_healthy
     restart: "no"
 

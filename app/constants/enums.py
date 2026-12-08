@@ -91,6 +91,29 @@ class LLMProviderName(StrEnum):
     OLLAMA = "ollama"
 
 
+class MessageRole(StrEnum):
+    """Who wrote a chat message."""
+
+    USER = "user"
+    ASSISTANT = "assistant"
+
+
+class MessageStatus(StrEnum):
+    """How a message ended: in full, stopped by the user, or by an error."""
+
+    COMPLETE = "complete"
+    STOPPED = "stopped"
+    FAILED = "failed"
+
+
+class TitleStatus(StrEnum):
+    """Whether a chat's title is still being written by the title task."""
+
+    PENDING = "pending"
+    READY = "ready"
+    FAILED = "failed"
+
+
 class ErrorCode(StrEnum):
     """Stable codes clients branch on, returned in every error response."""
 
