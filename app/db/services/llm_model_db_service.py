@@ -1,6 +1,7 @@
 """Queries on llm_model."""
 
 from collections.abc import Sequence
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,3 +23,10 @@ class LLMModelDBService:
             .order_by(LLMModel.sort_order, LLMModel.id)
         )
         return result.scalars().all()
+
+    async def get_enabled(self, model_uuid: UUID) -> LLMModel | None:
+        """One enabled model; None when it is unknown or switched off."""
+        result = await self.session.execute(
+            select(LLMModel).where(LLMModel.uuid == model_uuid, LLMModel.enabled)
+        )
+        return result.scalar_one_or_none()

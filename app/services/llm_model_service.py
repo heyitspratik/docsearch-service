@@ -1,8 +1,13 @@
 """The LLMs offered in the chat's model dropdown."""
 
+from uuid import UUID
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.constants import LLMModelMessages
+from app.db.models import LLMModel
 from app.db.services.llm_model_db_service import LLMModelDBService
+from app.exceptions import UnprocessableEntityError
 from app.helpers.llm_helper import is_provider_usable
 from app.schemas.response import LLMModelListResponse, LLMModelResponse
 from app.settings import get_settings
@@ -31,3 +36,14 @@ class LLMModelService:
                 if is_provider_usable(row.provider, settings)
             ]
         )
+
+    async def get_usable_model(self, model_uuid: UUID) -> LLMModel:
+        """The model asked for, if /models offers it now.
+
+        Raises:
+            UnprocessableEntityError: Unknown, switched off, or its API key is unset.
+        """
+        row = await self.llm_model_db.get_enabled(model_uuid)
+        if row is None or not is_provider_usable(row.provider, get_settings()):
+            raise UnprocessableEntityError(LLMModelMessages.NOT_AVAILABLE)
+        return row

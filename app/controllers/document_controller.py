@@ -16,7 +16,7 @@ from app.schemas.response import (
     DocumentListResponse,
     DocumentMetadataResponse,
     DocumentStatusResponse,
-    ErrorResponse,
+    ErrorResponses,
     UploadedFileResponse,
 )
 from app.services import DocumentService
@@ -32,10 +32,7 @@ class DocumentController:
         "/upload",
         status_code=status.HTTP_202_ACCEPTED,
         response_model=BaseResponse[list[UploadedFileResponse]],
-        responses={
-            status.HTTP_400_BAD_REQUEST: {"model": ErrorResponse},
-            status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
-        },
+        responses=ErrorResponses.BAD_REQUEST,
     )
     async def upload(
         self,
@@ -71,7 +68,7 @@ class DocumentController:
     @document_router.get(
         "/list",
         response_model=BaseResponse[DocumentListResponse],
-        responses={status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse}},
+        responses=ErrorResponses.UNAUTHORIZED,
     )
     async def list_documents(
         self, user: CurrentUser, session: DBSession
@@ -91,10 +88,7 @@ class DocumentController:
     @document_router.get(
         "/{document_uuid}/metadata",
         response_model=BaseResponse[DocumentMetadataResponse],
-        responses={
-            status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
-            status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
-        },
+        responses=ErrorResponses.NOT_FOUND,
     )
     async def get_document_metadata(
         self, document_uuid: UUID, user: CurrentUser, session: DBSession
@@ -116,10 +110,7 @@ class DocumentController:
     @document_router.get(
         "/{document_uuid}/status",
         response_model=BaseResponse[DocumentStatusResponse],
-        responses={
-            status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
-            status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
-        },
+        responses=ErrorResponses.NOT_FOUND,
     )
     async def get_document_status(
         self, document_uuid: UUID, user: CurrentUser, session: DBSession
@@ -140,10 +131,7 @@ class DocumentController:
         "/{document_uuid}",
         status_code=status.HTTP_202_ACCEPTED,
         response_model=BaseResponse[DocumentDeleteResponse],
-        responses={
-            status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
-            status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
-        },
+        responses=ErrorResponses.NOT_FOUND,
     )
     async def delete_document(
         self,

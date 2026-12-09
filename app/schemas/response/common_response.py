@@ -7,8 +7,9 @@ says what went wrong.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
+from fastapi import status
 from pydantic import BaseModel, Field
 
 
@@ -48,3 +49,26 @@ class ErrorResponse(BaseModel):
     payload: None = None
     status: int
     detail: ErrorInfo
+
+
+ResponsesDict = dict[int | str, dict[str, Any]]
+
+
+class ErrorResponses:
+    """Values for a route's ``responses=``: the errors it documents."""
+
+    UNAUTHORIZED: ClassVar[ResponsesDict] = {
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+    }
+    BAD_REQUEST: ClassVar[ResponsesDict] = {
+        **UNAUTHORIZED,
+        status.HTTP_400_BAD_REQUEST: {"model": ErrorResponse},
+    }
+    NOT_FOUND: ClassVar[ResponsesDict] = {
+        **UNAUTHORIZED,
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+    }
+    UNPROCESSABLE: ClassVar[ResponsesDict] = {
+        **UNAUTHORIZED,
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+    }

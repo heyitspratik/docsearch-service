@@ -1,8 +1,6 @@
 """Search controller: keyword, semantic and hybrid search over your documents."""
 
-from typing import Annotated
-
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, status
 from fastapi_utils.cbv import cbv
 
 from app.clients.database.dependency import DBSession
@@ -13,7 +11,7 @@ from app.helpers import CurrentUser
 from app.helpers.embedding_helper import DenseEmbedderDep, SparseEmbedderDep
 from app.helpers.rerank_helper import RerankerDep
 from app.schemas.request import SearchRequest
-from app.schemas.response import BaseResponse, ErrorResponse, SearchResponse
+from app.schemas.response import BaseResponse, ErrorResponses, SearchResponse
 from app.services import SearchService
 
 search_router = APIRouter()
@@ -23,14 +21,14 @@ search_router = APIRouter()
 class SearchController:
     """HTTP layer for search; the logic lives in ``SearchService``."""
 
-    @search_router.get(
+    @search_router.post(
         "/search",
         response_model=BaseResponse[SearchResponse],
-        responses={status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse}},
+        responses=ErrorResponses.UNAUTHORIZED,
     )
     async def search(
         self,
-        request: Annotated[SearchRequest, Query()],
+        request: SearchRequest,
         user: CurrentUser,
         session: DBSession,
         dense: DenseEmbedderDep,

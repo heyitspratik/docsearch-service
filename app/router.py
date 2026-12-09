@@ -7,6 +7,7 @@ shapes from the same paths.
 
 from fastapi import APIRouter
 
+from app.controllers.chat_controller import chat_router
 from app.controllers.document_controller import document_router
 from app.controllers.model_controller import model_router
 from app.controllers.search_controller import search_router
@@ -23,6 +24,7 @@ v1_router.include_router(user_router, prefix="/users", tags=["Users"])
 v1_router.include_router(document_router, prefix="/documents", tags=["Documents"])
 v1_router.include_router(search_router, prefix="/documents", tags=["Search"])
 v1_router.include_router(model_router, tags=["Models"])
+v1_router.include_router(chat_router, tags=["Chats"])
 
 api_router.include_router(v1_router)
 

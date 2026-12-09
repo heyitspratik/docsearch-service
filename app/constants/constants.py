@@ -120,3 +120,13 @@ ANTHROPIC_FALLBACK_BETA: Final = "server-side-fallback-2026-07-01"
 PLACEHOLDER_API_KEY = "no-key"
 #: Turns Qwen3's thinking off through Ollama's OpenAI-compatible API.
 OLLAMA_REASONING_EFFORT: Final = "none"
+
+# --- Chats ---
+#: Longest chat title a user can set.
+CHAT_TITLE_MAX_LENGTH = 200
+#: Chats shown per sidebar page, and the most one page may ask for.
+CHAT_PAGE_SIZE = 30
+#: Messages shown per chat page, and the most one page may ask for.
+MESSAGE_PAGE_SIZE = 50
+#: Upper bound for either page size.
+PAGE_SIZE_MAX = 100

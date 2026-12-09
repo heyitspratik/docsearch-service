@@ -1,4 +1,4 @@
-"""GET /documents/search: real Postgres for ownership, in-memory Qdrant, fake models."""
+"""POST /documents/search: real Postgres for ownership, in-memory Qdrant, fakes."""
 
 from collections.abc import AsyncIterator
 from typing import Any, cast
@@ -101,7 +101,7 @@ async def test_returns_hits_without_internal_fields(
 ) -> None:
     document = await add_document(db_session, vectors, "Staff get annual leave.")
 
-    response = await client.get(URL, params={"query": "annual leave"})
+    response = await client.post(URL, json={"query": "annual leave"})
 
     assert response.status_code == 200
     payload = response.json()["payload"]
@@ -133,9 +133,9 @@ async def test_user_never_sees_another_users_chunks(
         db_session, vectors, "annual leave holiday", user_uuid=OTHER_USER
     )
 
-    response = await client.get(
+    response = await client.post(
         URL,
-        params={
+        json={
             "query": "annual leave holiday",
             "type": search_type.value,
             # Asking for their document by ID must not help.
@@ -167,7 +167,7 @@ async def test_only_ready_documents_are_searched(
     ready = await add_document(db_session, vectors, "annual leave")
     await add_document(db_session, vectors, "annual leave holiday", status=status)
 
-    response = await client.get(URL, params={"query": "annual leave holiday"})
+    response = await client.post(URL, json={"query": "annual leave holiday"})
 
     hits = response.json()["payload"]["hits"]
     assert [hit["document_uuid"] for hit in hits] == [str(ready.uuid)]
@@ -180,8 +180,8 @@ async def test_document_ids_narrow_the_search(
     await add_document(db_session, vectors, "annual leave")
     pay = await add_document(db_session, vectors, "salary paid monthly")
 
-    response = await client.get(
-        URL, params={"query": "annual leave", "document_ids": [str(pay.uuid)]}
+    response = await client.post(
+        URL, json={"query": "annual leave", "document_ids": [str(pay.uuid)]}
     )
 
     hits = response.json()["payload"]["hits"]
@@ -194,14 +194,14 @@ async def test_keyword_scores_are_bm25(
 ) -> None:
     await add_document(db_session, vectors, "annual leave")
 
-    response = await client.get(URL, params={"query": "leave", "type": "keyword"})
+    response = await client.post(URL, json={"query": "leave", "type": "keyword"})
 
     assert response.json()["payload"]["score_kind"] == "bm25"
 
 
 @pytest.mark.usefixtures("search_app")
 async def test_no_documents_gives_no_hits(client: AsyncClient) -> None:
-    response = await client.get(URL, params={"query": "annual leave"})
+    response = await client.post(URL, json={"query": "annual leave"})
 
     assert response.status_code == 200
     assert response.json()["payload"]["hits"] == []
@@ -209,25 +209,26 @@ async def test_no_documents_gives_no_hits(client: AsyncClient) -> None:
 
 @pytest.mark.usefixtures("search_app")
 @pytest.mark.parametrize(
-    "params",
+    "body",
     [
         {},
         {"query": "   "},
         {"query": "x" * 1001},
         {"query": "leave", "type": "fuzzy"},
         {"query": "leave", "document_ids": "not-a-uuid"},
+        {"query": "leave", "document_id": "misspelled"},
     ],
 )
 async def test_rejects_bad_parameters(
-    client: AsyncClient, params: dict[str, str]
+    client: AsyncClient, body: dict[str, str]
 ) -> None:
-    response = await client.get(URL, params=params)
+    response = await client.post(URL, json=body)
 
     assert response.status_code == 422
 
 
 async def hit_ids(client: AsyncClient, query: str) -> list[str]:
-    response = await client.get(URL, params={"query": query, "type": "keyword"})
+    response = await client.post(URL, json={"query": query, "type": "keyword"})
     return [hit["document_uuid"] for hit in response.json()["payload"]["hits"]]
 
 

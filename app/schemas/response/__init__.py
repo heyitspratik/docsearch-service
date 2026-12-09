@@ -4,11 +4,20 @@
 responses go in their own ``<feature>_response.py``.
 """
 
+from app.schemas.response.chat_response import (
+    ChatDeleteResponse,
+    ChatDetailResponse,
+    ChatListResponse,
+    ChatResponse,
+    CitationResponse,
+    MessageResponse,
+)
 from app.schemas.response.common_response import (
     BaseResponse,
     ErrorDetail,
     ErrorInfo,
     ErrorResponse,
+    ErrorResponses,
 )
 from app.schemas.response.document_response import (
     DocumentDeleteResponse,
@@ -43,6 +52,11 @@ from app.schemas.response.user_response import UserResponse
 
 __all__ = [
     "BaseResponse",
+    "ChatDeleteResponse",
+    "ChatDetailResponse",
+    "ChatListResponse",
+    "ChatResponse",
+    "CitationResponse",
     "ComponentHealth",
     "CopyCheck",
     "DepthScores",
@@ -55,11 +69,13 @@ __all__ = [
     "ErrorDetail",
     "ErrorInfo",
     "ErrorResponse",
+    "ErrorResponses",
     "EvaluationReport",
     "HealthResponse",
     "LLMModelListResponse",
     "LLMModelResponse",
     "LabelProblem",
+    "MessageResponse",
     "ModeScores",
     "ReadyDocument",
     "ReindexResult",

@@ -3,13 +3,15 @@
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.constants import SEARCH_QUERY_MAX_LENGTH, SearchType
 
 
 class SearchRequest(BaseModel):
-    """Query parameters of ``GET /documents/search``."""
+    """Body of ``POST /documents/search``."""
+
+    model_config = ConfigDict(extra="forbid")
 
     query: Annotated[
         str,
@@ -23,5 +25,5 @@ class SearchRequest(BaseModel):
     )
     document_ids: list[UUID] | None = Field(
         default=None,
-        description="Search only these of your documents; repeat the parameter",
+        description="Search only these of your documents",
     )

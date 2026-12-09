@@ -91,6 +91,19 @@ class DocumentDBService:
         )
         return result.scalar_one_or_none()
 
+    async def list_live_uuids(
+        self, user_uuid: str, document_uuids: Sequence[UUID]
+    ) -> set[UUID]:
+        """Which of these documents the user owns and has not deleted."""
+        result = await self.session.execute(
+            select(DocumentMaster.uuid).where(
+                DocumentMaster.user_uuid == user_uuid,
+                DocumentMaster.uuid.in_(document_uuids),
+                DocumentMaster.status != DocumentStatus.DELETED,
+            )
+        )
+        return set(result.scalars())
+
     async def list_ready(
         self, user_uuid: str, document_uuids: Sequence[UUID] | None = None
     ) -> list[tuple[UUID, datetime]]:

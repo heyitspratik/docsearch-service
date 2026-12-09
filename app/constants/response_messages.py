@@ -170,6 +170,7 @@ class LLMModelMessages:
     """Messages returned by the models endpoint."""
 
     LIST_FETCHED = "Models fetched"
+    NOT_AVAILABLE = "This model is not available; pick one from /models"
 
 
 class DocumentMessages:
@@ -181,6 +182,18 @@ class DocumentMessages:
     STATUS_FETCHED = "Document status fetched"
     DELETE_ACCEPTED = "Document deleted; its files and search data are being removed"
     NOT_FOUND = "Document not found"
+
+
+class ChatMessages:
+    """Messages returned by the chat endpoints."""
+
+    CREATED = "Chat created"
+    LIST_FETCHED = "Chats fetched"
+    FETCHED = "Chat fetched"
+    RENAMED = "Chat renamed"
+    DELETED = "Chat deleted"
+    NOT_FOUND = "Chat not found"
+    DOCUMENTS_NOT_FOUND = "Some tagged documents are not yours or were deleted"
 
 
 class SearchMessages:

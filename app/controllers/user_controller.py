@@ -5,7 +5,7 @@ from fastapi_utils.cbv import cbv
 
 from app.constants import UserMessages
 from app.helpers import CurrentUser
-from app.schemas.response import BaseResponse, ErrorResponse, UserResponse
+from app.schemas.response import BaseResponse, ErrorResponses, UserResponse
 from app.services import UserService
 
 user_router = APIRouter()
@@ -18,7 +18,7 @@ class UserController:
     @user_router.get(
         "/me",
         response_model=BaseResponse[UserResponse],
-        responses={status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse}},
+        responses=ErrorResponses.UNAUTHORIZED,
     )
     async def get_me(self, user: CurrentUser) -> BaseResponse[UserResponse]:
         """Return the logged-in user.

@@ -71,16 +71,16 @@ class SearchService:
         key = result_key(
             pipeline=self._pipeline(),
             user_uuid=user.id,
-            search_type=request.type.value,
+            search_type=request.type,
             document_ids=request.document_ids,
             fingerprint=self._fingerprint(ready),
             normalized_query=normalized,
         )
         cached = await self.cache.get(key)
         if cached is not None:
-            logger.info(f"Search {request.type.value}: result cache hit")
+            logger.info(f"Search {request.type}: result cache hit")
             return SearchResponse.model_validate_json(cached)
-        logger.info(f"Search {request.type.value}: result cache miss")
+        logger.info(f"Search {request.type}: result cache miss")
 
         ready_ids = [document_uuid for document_uuid, _ in ready]
         hits = await self.retrieve(

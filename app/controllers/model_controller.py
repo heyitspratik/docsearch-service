@@ -6,7 +6,7 @@ from fastapi_utils.cbv import cbv
 from app.clients.database.dependency import DBSession
 from app.constants import LLMModelMessages
 from app.helpers import CurrentUser
-from app.schemas.response import BaseResponse, ErrorResponse, LLMModelListResponse
+from app.schemas.response import BaseResponse, ErrorResponses, LLMModelListResponse
 from app.services import LLMModelService
 
 model_router = APIRouter()
@@ -19,7 +19,7 @@ class ModelController:
     @model_router.get(
         "/models",
         response_model=BaseResponse[LLMModelListResponse],
-        responses={status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse}},
+        responses=ErrorResponses.UNAUTHORIZED,
     )
     async def list_models(
         self, user: CurrentUser, session: DBSession
