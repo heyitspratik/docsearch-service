@@ -25,6 +25,7 @@ from app.helpers import AuthenticatedUser
 from app.schemas.request import SearchRequest
 from app.services import search_service
 from app.services.search_service import SearchService
+from app.settings import Settings
 from tests.fakes import (
     DownRedis,
     InMemoryRedis,
@@ -595,3 +596,123 @@ async def test_logs_how_long_each_search_and_rerank_took(
     timings = [m.split(" took ")[0] for m in caplog.messages if " took " in m]
     # A miss reranks inside the search; the cached repeat skips the reranker.
     assert timings == ["Rerank", "Search", "Search"]
+
+
+# --- search_for_answer: the gated rephrase ---
+
+
+class TableReranker:
+    """Scores each text from a fixed table; records the question it scored against."""
+
+    def __init__(self, scores: dict[str, float]) -> None:
+        self.scores = scores
+        self.queries: list[str] = []
+
+    def rerank(self, query: str, texts: Sequence[str]) -> list[float]:
+        self.queries.append(query)
+        return [self.scores.get(text, 0.0) for text in texts]
+
+
+LEAVE_TEXT = "Staff get annual leave every year."
+PAY_TEXT = "The salary is paid each month."
+
+
+class Rephraser:
+    """Stands in for the LLM rephrase; records each question it was given."""
+
+    def __init__(self, reply: str) -> None:
+        self.reply = reply
+        self.questions: list[str] = []
+
+    async def __call__(self, question: str) -> str:
+        self.questions.append(question)
+        return self.reply
+
+
+@pytest.fixture
+async def answer_search(
+    vectors: QdrantVectorStore, monkeypatch: pytest.MonkeyPatch
+) -> tuple[SearchService, TableReranker]:
+    """One candidate per search, so a rephrase can find a chunk the first missed.
+
+    The pay chunk "does not answer" (0.02); the leave chunk does (0.9).
+    """
+    narrow = Settings(_env_file=None, SEARCH_FETCH_CANDIDATES=1, RERANKER_CANDIDATES=1)
+    monkeypatch.setattr(search_service, "get_settings", lambda: narrow)
+    await vectors.upsert(
+        [
+            point(USER_A.id, LEAVE_DOC, 0, LEAVE_TEXT),
+            point(USER_A.id, PAY_DOC, 0, PAY_TEXT),
+        ]
+    )
+    reranker = TableReranker({LEAVE_TEXT: 0.9, PAY_TEXT: 0.02})
+    service = make_service(vectors, {USER_A.id: [LEAVE_DOC, PAY_DOC]}, reranker)
+    return service, reranker
+
+
+async def test_a_good_first_search_skips_the_rephrase(
+    answer_search: tuple[SearchService, TableReranker],
+) -> None:
+    service, _ = answer_search
+    rephrase = Rephraser("should not be used")
+
+    result = await service.search_for_answer(USER_A, "annual leave", None, rephrase)
+
+    assert [h.payload.text for h in result.hits] == [LEAVE_TEXT]
+    assert result.rephrased_query is None
+    assert rephrase.questions == []
+
+
+async def test_nothing_found_rephrases_and_merges_by_score(
+    answer_search: tuple[SearchService, TableReranker],
+) -> None:
+    service, reranker = answer_search
+    question = "When is my salary paid?"
+    rephrase = Rephraser("annual leave")
+
+    result = await service.search_for_answer(USER_A, question, None, rephrase)
+
+    assert rephrase.questions == [question]
+    assert result.rephrased_query == "annual leave"
+    # The chunk the rephrase found comes first, by score, not by which search found it.
+    assert [h.payload.text for h in result.hits] == [LEAVE_TEXT, PAY_TEXT]
+    # Both searches were scored against the user's question, not the rephrase.
+    assert reranker.queries == [question, question]
+
+
+async def test_rephrase_finding_the_same_chunk_keeps_one_copy(
+    answer_search: tuple[SearchService, TableReranker],
+) -> None:
+    service, _ = answer_search
+
+    result = await service.search_for_answer(
+        USER_A, "When is my salary paid?", None, Rephraser("salary paid month")
+    )
+
+    assert [h.payload.text for h in result.hits] == [PAY_TEXT]
+
+
+async def test_an_unchanged_rephrase_does_not_search_again(
+    answer_search: tuple[SearchService, TableReranker],
+) -> None:
+    service, reranker = answer_search
+    question = "When is my salary paid?"
+
+    result = await service.search_for_answer(
+        USER_A, question, None, Rephraser(question.upper())
+    )
+
+    assert result.rephrased_query is None
+    assert len(reranker.queries) == 1
+
+
+async def test_no_ready_documents_finds_nothing_without_rephrasing(
+    vectors: QdrantVectorStore,
+) -> None:
+    service = make_service(vectors, {})
+    rephrase = Rephraser("anything")
+
+    result = await service.search_for_answer(USER_A, "annual leave", None, rephrase)
+
+    assert result.hits == []
+    assert rephrase.questions == []

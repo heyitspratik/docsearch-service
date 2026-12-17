@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import datetime
 from uuid import UUID
 
@@ -20,7 +21,11 @@ from app.helpers.rerank_helper import Reranker
 from app.helpers.vector_store_helper import SearchHit
 from app.log import get_logger, log_duration
 from app.schemas.request import SearchRequest
-from app.schemas.response import SearchHitResponse, SearchResponse
+from app.schemas.response import (
+    AnswerSearchResult,
+    SearchHitResponse,
+    SearchResponse,
+)
 from app.settings import get_settings
 
 logger = get_logger(__name__)
@@ -98,6 +103,60 @@ class SearchService:
         )
         return response
 
+    async def search_for_answer(
+        self,
+        user: AuthenticatedUser,
+        question: str,
+        document_ids: Sequence[UUID] | None,
+        rephrase: Callable[[str], Awaitable[str]],
+    ) -> AnswerSearchResult:
+        """Hybrid search for ``/ask``; if nothing is found, rephrase once and retry.
+
+        Both searches are scored against ``question``, so their hits merge by
+        score. Results are not cached: each question is asked once.
+        """
+        ready = await self.document_db.list_ready(user.id, document_ids)
+        if not ready:
+            return AnswerSearchResult(hits=[])
+        ready_ids = [document_uuid for document_uuid, _ in ready]
+        hits = await self._retrieve_hybrid(user.id, question, question, ready_ids)
+
+        threshold = get_settings().RERANKER_NO_ANSWER_SCORE
+        best = hits[0].score if hits else 0.0
+        if best >= threshold:
+            return AnswerSearchResult(hits=hits)
+
+        rephrased = await rephrase(question)
+        if rephrased.casefold() == question.casefold():
+            return AnswerSearchResult(hits=hits)
+        more = await self._retrieve_hybrid(user.id, rephrased, question, ready_ids)
+        merged = self._merge(hits, more)
+        logger.info(
+            f"Rephrased search: best score {best:.3f} → "
+            f"{merged[0].score if merged else 0.0:.3f}"
+        )
+        return AnswerSearchResult(hits=merged, rephrased_query=rephrased)
+
+    async def _retrieve_hybrid(
+        self, user_uuid: str, query: str, rerank_query: str, ready: list[UUID]
+    ) -> list[SearchHit]:
+        """Hybrid hits found with ``query`` and scored against ``rerank_query``."""
+        return await self.retrieve(
+            user_uuid,
+            query,
+            normalize_query(query),
+            SearchType.HYBRID,
+            ready,
+            rerank_query=rerank_query,
+        )
+
+    @staticmethod
+    def _merge(first: list[SearchHit], second: list[SearchHit]) -> list[SearchHit]:
+        """Both lists without repeats, best score first, top k kept."""
+        unique = {hit.id: hit for hit in [*first, *second]}
+        best_first = sorted(unique.values(), key=lambda hit: hit.score, reverse=True)
+        return best_first[: get_settings().RERANKER_TOP_K]
+
     @staticmethod
     def _pipeline() -> str:
         """Everything that shapes results; changing any of it makes old results miss."""
@@ -125,11 +184,13 @@ class SearchService:
         normalized: str,
         search_type: SearchType,
         ready: list[UUID],
+        rerank_query: str | None = None,
     ) -> list[SearchHit]:
         """Run the search type's pipeline and keep the top k.
 
         Embedders get the normalized query (both lowercase anyway); the
-        reranker is case-sensitive, so it gets the query as typed.
+        reranker is case-sensitive, so it gets the query as typed, or
+        ``rerank_query`` when the chunks were found with other words.
         """
         settings = get_settings()
         top_k, fetch = settings.RERANKER_TOP_K, settings.SEARCH_FETCH_CANDIDATES
@@ -151,7 +212,7 @@ class SearchService:
 
         if not hits:
             return []
-        reranked = await self._rerank(query, self._diversify(hits))
+        reranked = await self._rerank(rerank_query or query, self._diversify(hits))
         return reranked[:top_k]
 
     @staticmethod

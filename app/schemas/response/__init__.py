@@ -47,10 +47,15 @@ from app.schemas.response.llm_model_response import (
     LLMModelResponse,
 )
 from app.schemas.response.reindex_response import ReadyDocument, ReindexResult
-from app.schemas.response.search_response import SearchHitResponse, SearchResponse
+from app.schemas.response.search_response import (
+    AnswerSearchResult,
+    SearchHitResponse,
+    SearchResponse,
+)
 from app.schemas.response.user_response import UserResponse
 
 __all__ = [
+    "AnswerSearchResult",
     "BaseResponse",
     "ChatDeleteResponse",
     "ChatDetailResponse",

@@ -118,6 +118,8 @@ class Settings(BaseSettings):
     RERANKER_MODEL: str = "BAAI/bge-reranker-base"
     RERANKER_CANDIDATES: int = Field(default=20, ge=1)
     RERANKER_TOP_K: int = Field(default=5, ge=1)
+    # Best reranker score below this means "nothing found": rephrase and search again.
+    RERANKER_NO_ANSWER_SCORE: float = Field(default=0.1, ge=0, le=1)
 
     # --- Search diversity (MMR) ---
     # Semantic and hybrid fetch this many, then MMR picks RERANKER_CANDIDATES of them.
